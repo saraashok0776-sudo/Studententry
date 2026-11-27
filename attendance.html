@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;margin:0;padding:18px;display:flex;justify-content:center;min-height:100vh;
+background:linear-gradient(135deg,#a1c4fd 0%,#c2e9fb 30%,#d4fc79 65%,#96e6a1 100%);background-attachment:fixed}
+.container{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);padding:1.5rem;border-radius:18px;
+box-shadow:0 10px 35px rgba(30,60,110,.22);width:100%;max-width:560px;border:1px solid rgba(255,255,255,.8)}
+h2{text-align:center;margin:0 0 1rem;font-size:26px;background:linear-gradient(90deg,#667eea,#11998e);
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+label{display:block;font-weight:600;color:#3d5a80;margin:12px 0 5px;font-size:14px}
+input[type=text]{width:100%;padding:11px 12px;border:2px solid #d6e4ff;border-radius:10px;font-size:16px;background:#fbfdff;transition:.2s}
+input[type=text]:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 4px rgba(102,126,234,.18)}
+button{padding:11px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1}
+.apply{background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff}
+.reset{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.copy{background:linear-gradient(135deg,#f7971e,#ff5e62);color:#fff;width:100%;margin-top:14px;font-size:16px}
+.summary{display:flex;gap:8px;margin:16px 0 8px;text-align:center}
+.summary div{flex:1;padding:10px 6px;border-radius:12px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.s-p{background:linear-gradient(135deg,#11998e,#38ef7d)}
+.s-a{background:linear-gradient(135deg,#ff416c,#ff4b2b)}
+.s-o{background:linear-gradient(135deg,#f7971e,#ffd200)}
+#list{max-height:430px;overflow-y:auto;padding-right:4px}
+.stu{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;padding:8px 12px;margin-top:8px;
+background:linear-gradient(90deg,#ffffff,#eef6ff);border:1px solid #dbe8ff;transition:.2s}
+.stu:hover{transform:translateX(3px);box-shadow:0 4px 12px rgba(102,126,234,.2)}
+.stu .nm{font-size:14px;color:#2d3e50;flex:1;font-weight:500}
+.opts{display:flex;gap:5px}
+.opts button{padding:6px 11px;font-size:13px;background:#e8eef7;color:#51627a;border-radius:8px}
+.opts button.P.on{background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff}
+.opts button.A.on{background:linear-gradient(135deg,#ff416c,#ff4b2b);color:#fff}
+.opts button.OD.on{background:linear-gradient(135deg,#f7971e,#ffd200);color:#fff}
+textarea{width:100%;height:230px;margin-top:14px;padding:12px;border:2px solid #d6e4ff;border-radius:12px;font-size:14px;background:#fbfdff;color:#2d3e50}
+.footer{margin-top:18px;text-align:center;font-size:12px;color:#5b6b82;border-top:1px dashed #b9cdf0;padding-top:12px}
+.footer strong{color:#764ba2}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Attendance Entry</h2>
+
+<label>Class / Period (optional, shown at top of message)</label>
+<input type="text" id="title" placeholder="e.g. CSBS - Period 1">
+
+<label>Quick entry: Absent register numbers</label>
+<input type="text" id="absIn" placeholder="e.g. 05, 12 30">
+<label>Quick entry: On Duty register numbers</label>
+<input type="text" id="odIn" placeholder="e.g. 08 21">
+
+<div class="row">
+<button class="apply" onclick="applyQuick()">Apply Quick Entry</button>
+<button class="reset" onclick="resetAll()">Reset (All Present)</button>
+</div>
+
+<div class="summary">
+<div class="s-p">Present: <span id="cP">0</span></div>
+<div class="s-a">Absent: <span id="cA">0</span></div>
+<div class="s-o">On Duty: <span id="cO">0</span></div>
+</div>
+
+<div id="list"></div>
+
+<button class="copy" onclick="copyMsg()">Copy Message</button>
+<textarea id="msg" readonly></textarea>
+
+<div class="footer">Created by <strong>SARANI B</strong> - DEPARTMENT OF CSBS</div>
+</div>
+
+<script>
+const students = [
+["01","Abishek G"],["02","Aparna R"],["03","Avinash R"],["04","Backiyalakshmi R"],
+["05","Deepakbalaji R"],["06","Dhana Prabhakaran S"],["07","Dhanush D"],["08","Ejo Emmanuvel Jose"],
+["09","Geerthana Ramesh"],["10","Gowtham S"],["11","Hariharan S"],["12","Harishma R"],
+["13","Harivishal D"],["14","Hemnath S"],["15","Ilakkiya S"],["16","Jaisri S"],
+["17","Kajendhiran K"],["18","Kathir S P"],["19","Kishore M"],["20","Madhan Akash R S"],
+["21","Madhan M"],["22","Mahaaneesh K"],["23","Mahendiran M"],["24","Meenaka P"],
+["25","Mohamed Rasif S"],["27","Mohammed Fazil F"],["28","Mohan A"],
+["29","Muhammed Shamil"],["30","Nageshwari K"],["31","Naresh S"],["32","Nikelabairavi R"],
+["33","Nirupama D"],["34","Nithish A"],["35","Noorul Elahe M"],["36","Ovinea Rose S"],
+["37","Prasanna Samuel Raj J"],["38","Prassana S"],["39","Prem V"],["40","Ragulkannan R"],
+["41","Riyash R"],["42","Rohith S"],["43","Rohith T N"],["44","Saisanthosh M"],
+["45","Sandhya P"],["46","Sarani B"],["47","Sarini S"],["48","Sathiyendran P"],
+["49","Sindhuja V"],["50","Sriharirajan V"],["51","Srivarshan M"],["52","Sujithkumar G"],
+["53","Tamiliniyan S"],["54","Thananyayan K"],["55","Tharani A"],["56","Tharika S"],["58","Varun S K"],["59","Vimal R"],["60","Vishnu A"],
+["61","Vishnudeepak S"],["62","Yogeshwaran M"],["63","Yokeshwaran R"],["801","Yadhana Anjanakshi S.P"]
+];
+
+const status = {};
+students.forEach(s => status[s[0]] = "P");
+
+function render(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  students.forEach(([reg,name])=>{
+    const d = document.createElement("div");
+    d.className = "stu";
+    d.innerHTML = `<span class="nm">${reg} - ${name}</span>
+      <span class="opts">
+        <button class="P ${status[reg]==="P"?"on":""}" onclick="setS('${reg}','P')">P</button>
+        <button class="A ${status[reg]==="A"?"on":""}" onclick="setS('${reg}','A')">A</button>
+        <button class="OD ${status[reg]==="OD"?"on":""}" onclick="setS('${reg}','OD')">OD</button>
+      </span>`;
+    list.appendChild(d);
+  });
+  buildMsg();
+}
+
+function setS(reg,val){ status[reg]=val; render(); }
+
+function parseRegs(str){
+  return str.split(/[,\s]+/).filter(Boolean).map(r=>r.padStart(2,"0"));
+}
+
+function applyQuick(){
+  const abs = parseRegs(document.getElementById("absIn").value);
+  const od  = parseRegs(document.getElementById("odIn").value);
+  const bad = [];
+  abs.forEach(r=>{ if(r in status) status[r]="A"; else bad.push(r); });
+  od.forEach(r=>{ if(r in status) status[r]="OD"; else bad.push(r); });
+  if(bad.length) alert("Not found: " + bad.join(", "));
+  render();
+}
+
+function resetAll(){
+  students.forEach(s=>status[s[0]]="P");
+  document.getElementById("absIn").value="";
+  document.getElementById("odIn").value="";
+  render();
+}
+
+function buildMsg(){
+  const P=[],A=[],O=[];
+  students.forEach(([reg,name])=>{
+    const line = `${reg} - ${name}`;
+    if(status[reg]==="P") P.push(line);
+    else if(status[reg]==="A") A.push(line);
+    else O.push(line);
+  });
+  document.getElementById("cP").innerText = P.length;
+  document.getElementById("cA").innerText = A.length;
+  document.getElementById("cO").innerText = O.length;
+
+  const title = document.getElementById("title").value.trim();
+  let m = "";
+  if(title) m += `*${title}*\n`;
+  m += `*ATTENDANCE*\n\n`;
+  m += `*Absent (${A.length}):*\n${A.length?A.join("\n"):"None"}\n\n`;
+  m += `*On Duty (${O.length}):*\n${O.length?O.join("\n"):"None"}\n\n`;
+  m += `*Present (${P.length}):*\n${P.length?P.join("\n"):"None"}\n\n`;
+  m += `-----------------\n`;
+  m += `Total Students: ${students.length}\n`;
+  m += `Total Present: ${P.length}\n`;
+  m += `Total Absent: ${A.length}\n`;
+  m += `Total On Duty: ${O.length}`;
+  document.getElementById("msg").value = m;
+}
+
+function copyMsg(){
+  const ta = document.getElementById("msg");
+  ta.select();
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(ta.value).then(()=>alert("Copied! Paste in WhatsApp.")).catch(()=>{document.execCommand("copy");alert("Copied! Paste in WhatsApp.");});
+  } else {
+    document.execCommand("copy");
+    alert("Copied! Paste in WhatsApp.");
+  }
+}
+
+document.getElementById("title").addEventListener("input", buildMsg);
+render();
+</script>
+</body>
+</html>
